@@ -40,14 +40,7 @@ This project has no runtime dependencies. The example utility is intentionally t
 
 ## Demo Script
 
-1. Open `docs/loop-engineering.md` and explain the manager/worker split.
-2. Show `docs/loop-cards.md` and the explicit job boundaries.
-3. Show `.codex/skills/backlog-manager/SKILL.md`.
-4. Show `.codex/skills/github-loop-runner/SKILL.md`.
-5. Show `docs/automation/codex-scheduled-automation.md`.
-6. Show the completed example in `docs/examples/GH-001-check-markdown-links/`.
-7. Run `npm test`.
-8. Explain where the human approves routing, plans, PR handoff, and merge.
+Follow `docs/workshop-script.md` for a 20-30 minute hands-on walkthrough.
 
 ## Label Protocol
 
@@ -73,6 +66,7 @@ docs/examples/                 Completed demo loop artifacts
 docs/loop-cards.md             Manager and worker job boundaries
 docs/loop-engineering.md       Workshop guide
 docs/loop-state.md             Durable loop memory
+docs/workshop-script.md        Hands-on facilitation script
 src/                           Tiny Markdown link checker
 test/                          Node test runner tests
 ```
