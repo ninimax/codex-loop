@@ -5,6 +5,8 @@ This file is durable memory for scheduled loop runs. In live mode, GitHub Issues
 | Issue | Title | Manager Status | Worker Phase | Human Gate | Last Updated |
 | ----- | ----- | -------------- | ------------ | ---------- | ------------ |
 | GH-001 | Add a Markdown link checker | risk:low, type:feature, agent:ready | review | none | 2026-07-02 |
+| GH-002 | Add empty Markdown link warning coverage | needs:triage | not started | none | 2026-07-08 |
+| GH-003 | Add Markdown link report output | risk:low, type:feature, agent:ready | planning | plan approval required | 2026-07-08 |
 
 ## Status Values
 
