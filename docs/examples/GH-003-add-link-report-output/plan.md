@@ -24,4 +24,4 @@ Add a small formatter that makes Markdown link summary counts easy to read durin
 
 ## Human Gate
 
-Implementation must wait until the issue receives `loop:plan-approved` or the human explicitly approves this plan.
+Implementation must wait until the human adds `loop:plan-approved` for `offline-GH003-plan-v1`.

@@ -9,11 +9,19 @@ Added a dependency-free Markdown link checker and Node tests for extraction, emp
 - `src/markdown-links.js`: exports `findMarkdownLinks`, `findUnsafeMarkdownLinks`, and `summarizeMarkdownLinks`.
 - `test/markdown-links.test.js`: covers the expected behavior.
 - `package.json`: defines `npm test`.
+- `package-lock.json`: records the dependency-free package state.
 
 ## Plan Deviations
 
 - None.
 
-## Verification
+## Historical Verification
 
-- `npm test`: passing.
+- Snapshot commit: `f1e40222ed6a694f1db434701c9b5f06a8d22baf`
+- Recorded at: `2026-07-08T17:24:47+02:00`
+- Command: `npm test`
+- Result: 4 passed, 0 failed
+- Exit code: 0
+
+The empty-target regression was added after this historical implementation and is not part of the reviewed revision.
+The snapshot commit also bootstrapped the showcase; current live loops require a dedicated issue branch and implementation commit.

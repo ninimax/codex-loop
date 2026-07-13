@@ -13,9 +13,9 @@ Manager loop
   -> grants or withholds agent:ready
 
 Worker loop
-  -> scheduled automation
+  -> scheduled work in one persistent Codex task per issue
   -> github-loop-runner skill
-  -> picks one risk:low + agent:ready issue
+  -> claims one risk:low + agent:ready issue
   -> creates loop artifacts
   -> implements one tiny repo utility
   -> tests, verifies, and prepares pull request handoff
@@ -23,24 +23,25 @@ Worker loop
 
 ## What This Demonstrates
 
-- **Automations:** scheduled Codex runs act as the heartbeat for the manager and worker loops.
-- **Worktrees:** automations should run in background worktrees so loop changes stay isolated.
-- **Skills:** the demo uses two core skills: `backlog-manager` and `github-loop-runner`.
+- **Automations:** a standalone manager discovers work; scheduled work in one issue-bound worker task resumes the active issue.
+- **Worktrees:** each worker task keeps one associated worktree so artifacts and implementation survive between runs.
+- **Skills:** the demo uses `backlog-manager`, `github-loop-runner`, and the manually gated `create-github-pr` handoff skill.
 - **Plugins/connectors:** live mode can use a GitHub connector or the GitHub CLI; offline mode uses sample issue files.
 - **Subagents:** `.codex/agents/verifier.toml` defines a read-only maker/checker review role.
-- **State:** GitHub Issues and `docs/loop-state.md` hold durable state outside any single chat.
+- **State:** GitHub labels and marker comments are authoritative in live mode; issue-branch artifacts provide reviewable evidence.
 
 ## Run Locally
 
 ```bash
+npm ci
 npm test
 ```
 
-This project has no runtime dependencies. The example utility is intentionally tiny so workshop attention stays on the loop.
+Use Node.js 22 or newer. This project has no runtime dependencies. The example utility is intentionally tiny so workshop attention stays on the loop.
 
 ## Demo Script
 
-Follow `docs/workshop-script.md` for a 20-30 minute hands-on walkthrough.
+Follow [the workshop script](docs/workshop-script.md) for a 20-30 minute hands-on walkthrough. Live setup is documented in [the automation guide](docs/automation/codex-scheduled-automation.md).
 
 ## Label Protocol
 
@@ -52,8 +53,12 @@ Use labels as permissions:
 - `type:feature`, `type:bug`, `type:docs`, `type:test`, `type:refactor`, or `type:chore` describe the work.
 - `agent:ready` means the worker loop may pick up the issue.
 - `needs:human` means the loop must stop and ask a specific question.
-- `loop:plan-approved` means implementation may start.
+- `loop:active` means an active claim exists; the marked owner token identifies its worker task.
+- `loop:plan-approved` means implementation may start for the recorded plan revision.
+- `loop:pr-approved` means a human permits manual handoff for the recorded reviewed revision.
 - `loop:done` means no more automation work is needed.
+
+Approval labels are revision-bound through GitHub event IDs. The worker removes stale approvals whenever it records a newer plan, implementation, or review checkpoint.
 
 ## Project Layout
 
@@ -62,13 +67,15 @@ Use labels as permissions:
 .codex/skills/                 Repo-scoped manager and worker skills
 .github/                       GitHub issue, PR, and Actions setup
 docs/automation/               Codex automation setup and prompts
-docs/examples/                 Completed demo loop artifacts
+docs/examples/                 Offline demo artifacts at multiple phases
+docs/loops/                    Live artifacts committed on issue branches
 docs/loop-cards.md             Manager and worker job boundaries
 docs/loop-engineering.md       Workshop guide
-docs/loop-state.md             Durable loop memory
+docs/loop-state.md             Offline state and rehearsal history
 docs/workshop-script.md        Hands-on facilitation script
 src/                           Tiny Markdown link checker
 test/                          Node test runner tests
+scripts/                       Reproducible workshop setup helpers
 ```
 
 ## Public Demo Safety

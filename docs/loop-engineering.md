@@ -2,101 +2,78 @@
 
 Loop engineering means designing the system that prompts the agent instead of manually prompting every step.
 
-In this repository, the system is deliberately small and split into two loops:
+This repository uses a stateless manager and a stateful worker:
 
 ```mermaid
 flowchart TD
-  schedule1["Manager automation schedule"]
-  manager["$backlog-manager skill"]
-  issues["GitHub Issues control plane"]
-  assessment["Agent Assessment comment"]
-  labels["risk/type/routing labels"]
-  schedule2["Worker automation schedule"]
-  worker["$github-loop-runner skill"]
-  artifacts["task.md -> plan.md -> implementation.md -> review.md"]
-  verifier["verifier subagent"]
-  ci["GitHub Actions quality gate"]
-  pr["GitHub Pull Request handoff"]
-  state["docs/loop-state.md"]
-  human["Human gate"]
+  managerSchedule["Standalone manager schedule"]
+  manager["$backlog-manager"]
+  github["GitHub Issues control plane"]
+  workerSchedule["Scheduled work in one worker task"]
+  worker["$github-loop-runner"]
+  artifacts["Issue branch artifacts"]
+  planGate["Human plan approval"]
+  implementation["Implementation commit"]
+  tests["Tests"]
+  verifier["Read-only verifier"]
+  prGate["Human PR approval"]
+  pr["Manual draft PR handoff"]
+  ci["GitHub Actions"]
+  merge["Human review and merge"]
 
-  schedule1 --> manager
-  manager --> issues
-  manager --> assessment
-  manager --> labels
-  issues --> schedule2
-  labels --> schedule2
-  schedule2 --> worker
-  worker --> artifacts
-  artifacts --> verifier
-  artifacts --> ci
-  ci --> pr
-  manager --> human
-  worker --> human
-  artifacts --> state
+  managerSchedule --> manager --> github
+  github --> workerSchedule --> worker
+  worker --> github
+  worker --> artifacts --> planGate
+  planGate -->|approved| implementation --> tests
+  planGate -->|waiting| workerSchedule
+  tests -->|failed| workerSchedule
+  tests -->|passed| verifier
+  verifier -->|needs work| workerSchedule
+  verifier -->|approved| prGate
+  prGate -->|waiting| workerSchedule
+  prGate -->|approved and manually invoked| pr --> ci --> merge --> github
 ```
 
 ## The Six Elements
 
 | Element | Where it appears |
 | --- | --- |
-| Automations | Manager and worker scheduled Codex automations |
-| Worktrees | Automation setup recommends background worktrees |
-| Skills | Two core skills: `backlog-manager` and `github-loop-runner` |
-| Plugins/connectors | Live mode uses GitHub connector or `gh`; offline mode uses sample files |
-| Subagents | `.codex/agents/verifier.toml` checks implementation |
-| State | GitHub Issues plus `docs/loop-state.md` and loop artifacts |
+| Automations | Standalone manager plus scheduled work in one issue-bound worker task |
+| Worktrees | Each worker task keeps one associated worktree across scheduled runs |
+| Skills | `backlog-manager`, `github-loop-runner`, and `create-github-pr` |
+| Plugins/connectors | Live mode uses a GitHub connector or `gh`; offline mode uses sample files |
+| Subagents | `.codex/agents/verifier.toml` checks an exact implementation commit |
+| State | GitHub labels/comments plus tracked issue-branch artifacts |
 
 ## Why Two Loops
 
-The manager loop decides what is safe. The worker loop acts only on safe work.
+The manager decides what is safe and authorizes the queue. The worker follows a fixed oldest-eligible claim order, so it exercises no task judgment, and it never grants its own human approvals.
 
-This prevents the worker from choosing its own task, widening scope, or treating a vague issue as permission to code.
+The manager is stateless because GitHub contains its input and output. The worker is stateful because plans, implementation, and review span human gates; scheduled work returns to the same issue-bound Codex task and worktree.
 
 ## Manager Loop
 
-The manager loop:
-
-- reads open issues
-- classifies risk and type
-- writes an Agent Assessment
-- grants `agent:ready` only to clear, low-risk work
-- marks ambiguous work `needs:human` with a specific question
-
-It never writes code.
+The manager reads issues and relevant repository evidence, replaces conflicting classification labels, and updates one marked Agent Assessment. It grants `agent:ready` only to clear, low-risk work and never writes code.
 
 ## Worker Loop
 
-The worker loop:
-
-- picks one `risk:low` + `agent:ready` issue
-- reads the Agent Assessment
-- creates lightweight artifacts: `task.md`, `plan.md`, `implementation.md`, `review.md`
-- implements one small repo utility
-- runs tests
-- asks the verifier agent to review
-- prepares PR handoff
-
-It never merges code.
-
-## Why The Example Is A Markdown Link Checker
-
-The code example is intentionally boring. A Markdown link checker is related to repository maintenance, has clear tests, and does not distract from the automation and skill design.
+The worker resumes one `loop:active` issue only when its local owner token matches the canonical marker, reconciles interrupted checkpoints, keeps four tracked artifacts on its issue branch, runs tests, and requires an independent verifier. Approval event IDs bind human actions to exact revisions. After PR handoff, the task is archived instead of being reused for another issue.
 
 ## Human In The Loop
 
 The human controls:
 
-- whether manager apply mode is allowed
-- answers to `needs:human` questions
-- plan approval through `loop:plan-approved`
-- push and pull request creation
+- manager apply mode
+- answers to `needs:human`, incorporated into the authoritative issue body
+- implementation permission through `loop:plan-approved`
+- push and PR permission through `loop:pr-approved`
 - final PR review and merge
 
 ## Durable State
 
-GitHub Issues are the main control plane in live mode. `docs/loop-state.md` mirrors local progress and keeps offline workshop runs explainable.
+In live mode, GitHub labels and the marked Agent Assessment and Worker Progress comments are authoritative. `docs/loops/GH-<number>-<slug>/` travels with the issue branch and records task, plan, implementation evidence, and verifier review. `docs/loop-state.md` is intentionally limited to offline examples and rehearsal history.
 
 ## Workshop Constraint
 
-This repo intentionally avoids complex app architecture. The utility is tiny so the loop mechanics remain visible.
+The Markdown link utility is intentionally small so the audience can inspect every state transition, diff, test, and gate without unrelated application complexity.

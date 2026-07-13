@@ -8,7 +8,8 @@ Add a tiny Markdown link checker and tests that make the loop visible during a w
 
 - Create: `src/markdown-links.js`
 - Create: `test/markdown-links.test.js`
-- Modify: `package.json`
+- Create: `package.json`
+- Create: `package-lock.json`
 
 ## Steps
 
@@ -25,4 +26,4 @@ Add a tiny Markdown link checker and tests that make the loop visible during a w
 
 ## Human Gate
 
-Implementation may start after label `loop:plan-approved` is present or the human explicitly approves this plan.
+Implementation may start after the human adds `loop:plan-approved` for this plan revision.

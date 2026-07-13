@@ -5,7 +5,6 @@
 - risk:low
 - type:feature
 - agent:ready
-- loop:plan-approved
 
 ## Problem
 
@@ -25,6 +24,9 @@ Add a dependency-free Markdown link checker that can find Markdown links and ide
 
 ## Agent Assessment
 
+<!-- codex-loop:agent-assessment -->
+
+Issue revision: offline-GH001-issue-v1
 Risk: low
 Type: feature
 Agent-ready: yes

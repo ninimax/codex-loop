@@ -3,6 +3,7 @@
 ## Source
 
 - Issue: `docs/examples/GH-001-check-markdown-links/issue.md`
+- Issue revision: `offline-GH001-issue-v1`
 
 ## Summary
 
@@ -30,4 +31,4 @@ Create a tiny dependency-free Markdown link checker for the workshop demo and co
 
 ## Human Gates
 
-- Plan approval is represented by the sample `loop:plan-approved` label.
+- Plan approval was recorded before implementation. PR handoff is not represented in this historical snapshot.

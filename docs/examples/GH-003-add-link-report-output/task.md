@@ -3,6 +3,8 @@
 ## Source
 
 - Issue: `docs/examples/GH-003-add-link-report-output/issue.md`
+- Issue revision: `offline-GH003-issue-v1`
+- Owner token: `offline-GH003-owner-v1`
 
 ## Summary
 
@@ -29,4 +31,4 @@ Add a dependency-free report formatter for Markdown link summary counts.
 
 ## Human Gates
 
-- Implementation is waiting for plan approval.
+- Implementation is waiting for `loop:plan-approved` on `offline-GH003-plan-v1`.
