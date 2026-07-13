@@ -1,4 +1,4 @@
-const MARKDOWN_LINK_PATTERN = /\[([^\]]+)\]\(([^)]+)\)/g;
+const MARKDOWN_LINK_PATTERN = /\[([^\]]+)\]\(([^)]*)\)/g;
 
 export function findMarkdownLinks(markdown) {
   if (typeof markdown !== "string" || markdown.length === 0) {

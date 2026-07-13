@@ -32,6 +32,15 @@ test("detects unsafe javascript links", () => {
   ]);
 });
 
+test("detects empty targets as unsafe", () => {
+  assert.deepEqual(findUnsafeMarkdownLinks("Avoid [empty]() links."), [
+    {
+      text: "empty",
+      target: "",
+    },
+  ]);
+});
+
 test("summarizes total and unsafe links", () => {
   const markdown = "[safe](docs/page.md) and [bad](javascript:bad)";
 
