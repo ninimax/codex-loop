@@ -13,9 +13,13 @@ Verify:
 - The loop artifacts are accurate and not overstated.
 - The repository remains public-demo safe.
 - Any claimed verification is backed by command output.
+- The reviewed implementation commit is identified exactly.
+- No plan, code, or test changes occurred after the reviewed commit.
 
 Return one verdict:
 APPROVED
 or
 NEEDS_WORK with concise, actionable reasons.
+
+Include the reviewed commit, verification evidence, and findings in the response.
 """

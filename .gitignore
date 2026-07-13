@@ -4,5 +4,5 @@ coverage/
 .env
 .env.*
 !.env.example
-docs/loops/
 .idea/
+.codex-loop-owner

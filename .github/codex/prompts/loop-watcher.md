@@ -2,4 +2,4 @@ $github-loop-runner
 
 Run the worker loop for this repository.
 
-Advance at most one eligible GitHub Issue. Only pick issues labelled both `risk:low` and `agent:ready`. Update `docs/loop-state.md` every run. Stop at human gates instead of guessing. Run `npm test` before reporting implementation success. If a pull request is ready, report the branch and proposed PR title instead of pushing unless the human explicitly approved push and PR creation for this run.
+This prompt must be scheduled from one existing Codex task in Worktree mode so every run returns to the same task and worktree. Resume its `loop:active` issue before claiming the first issue in the fixed oldest-eligible queue. Bind this task to the first issue branch it creates and never claim a second issue from that branch. Stop at human gates instead of guessing, require the `verifier` subagent, and run `npm test` before reporting implementation success. Never push or create a pull request from a scheduled turn; report the exact manual handoff after `loop:pr-approved` is present.

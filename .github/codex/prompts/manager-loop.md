@@ -11,3 +11,5 @@ Rules:
 - Treat `agent:ready` as a permission grant.
 - Only low-risk, clear, reversible work may become `agent:ready`.
 - Mark ambiguous or risky work as `needs:human` with a specific question.
+- Replace conflicting risk, type, and routing labels instead of accumulating them.
+- Update the existing Agent Assessment marker comment instead of creating duplicates.
